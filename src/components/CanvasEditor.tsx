@@ -189,7 +189,10 @@ const CanvasEditor: React.FC<CanvasEditorProps> = ({ elements, onElementsChange,
         )}
         
         {elements.length === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
+          <div 
+            className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 pointer-events-none"
+            style={{ zIndex: 0 }}
+          >
             <Plus size={48} className="mb-2 opacity-50" />
             <p className="text-sm">右键点击画布添加元素</p>
           </div>

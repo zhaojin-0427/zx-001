@@ -35,9 +35,9 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({ projectData, onExport }) 
   };
 
   const formatSchedule = (schedule: Schedule) => {
-    const timeSlot = projectData.timeSlots.find(t => t.id === schedule.timeSlotId);
-    const member = projectData.members.find(m => m.id === schedule.memberId);
-    const position = currentPlan?.canvasElements.find(el => el.id === schedule.positionId);
+    const timeSlot = projectData.timeSlots?.find(t => t.id === schedule.timeSlotId);
+    const member = projectData.members?.find(m => m.id === schedule.memberId);
+    const position = currentPlan?.canvasElements?.find(el => el.id === schedule.positionId);
     
     return {
       timeSlot: timeSlot?.name || '未知时段',
@@ -45,6 +45,11 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({ projectData, onExport }) 
       position: position?.label || '未知位置',
     };
   };
+
+  const timeSlots = projectData.timeSlots || [];
+  const members = projectData.members || [];
+  const canvasElements = currentPlan?.canvasElements || [];
+  const schedules = currentPlan?.schedules || [];
 
   return (
     <div className="bg-white rounded-lg shadow p-4">
@@ -72,18 +77,18 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({ projectData, onExport }) 
         <div className="p-3 bg-gray-50 rounded-lg">
           <div className="font-medium text-gray-700 mb-2">项目信息</div>
           <div className="space-y-1 text-gray-600">
-            <p>名称: {projectData.name}</p>
-            <p>展位数量: {projectData.booths.length}</p>
-            <p>时段数量: {projectData.timeSlots.length}</p>
-            <p>成员数量: {projectData.members.length}</p>
+            <p>名称: {projectData.name || '未命名'}</p>
+            <p>展位数量: {timeSlots.length}</p>
+            <p>时段数量: {members.length}</p>
+            <p>成员数量: {(projectData.booths || []).length}</p>
           </div>
         </div>
         <div className="p-3 bg-gray-50 rounded-lg">
           <div className="font-medium text-gray-700 mb-2">当前方案</div>
           <div className="space-y-1 text-gray-600">
-            <p>名称: {currentPlan?.name}</p>
-            <p>画布元素: {currentPlan?.canvasElements.length || 0}</p>
-            <p>排班数: {currentPlan?.schedules.length || 0}</p>
+            <p>名称: {currentPlan?.name || '未选择'}</p>
+            <p>画布元素: {canvasElements.length}</p>
+            <p>排班数: {schedules.length}</p>
           </div>
         </div>
       </div>
@@ -110,93 +115,117 @@ const ExportPreview: React.FC<ExportPreviewProps> = ({ projectData, onExport }) 
                 <div className="p-3 bg-gray-50 rounded-lg space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-gray-500">项目名称:</span>
-                    <span className="font-medium">{projectData.name}</span>
+                    <span className="font-medium">{projectData.name || '未命名'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">创建时间:</span>
-                    <span>{projectData.createdAt}</span>
+                    <span>{projectData.createdAt || '-'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-500">更新时间:</span>
-                    <span>{projectData.updatedAt}</span>
+                    <span>{projectData.updatedAt || '-'}</span>
                   </div>
                 </div>
               </div>
 
               <div className="mb-6">
                 <h4 className="font-medium text-gray-700 mb-2">时段列表</h4>
-                <div className="space-y-2">
-                  {projectData.timeSlots.map(slot => (
-                    <div key={slot.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <span className="font-medium">{slot.name}</span>
-                        {slot.isPeak && (
-                          <span className="ml-2 px-2 py-0.5 text-xs bg-red-100 text-red-600 rounded-full">高峰</span>
-                        )}
+                {timeSlots.length > 0 ? (
+                  <div className="space-y-2">
+                    {timeSlots.map(slot => (
+                      <div key={slot.id || Math.random()} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <span className="font-medium">{slot.name || '未命名时段'}</span>
+                          {slot.isPeak && (
+                            <span className="ml-2 px-2 py-0.5 text-xs bg-red-100 text-red-600 rounded-full">高峰</span>
+                          )}
+                        </div>
+                        <span className="text-sm text-gray-500">{slot.startTime || '-'} - {slot.endTime || '-'}</span>
                       </div>
-                      <span className="text-sm text-gray-500">{slot.startTime} - {slot.endTime}</span>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 bg-gray-50 rounded-lg text-center text-gray-500 text-sm">
+                    暂无时段
+                  </div>
+                )}
               </div>
 
               <div className="mb-6">
                 <h4 className="font-medium text-gray-700 mb-2">成员列表</h4>
-                <div className="space-y-2">
-                  {projectData.members.map(member => (
-                    <div key={member.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <span className="font-medium">{member.name}</span>
-                        {member.role && (
-                          <span className="ml-2 text-sm text-gray-500">({member.role})</span>
+                {members.length > 0 ? (
+                  <div className="space-y-2">
+                    {members.map(member => (
+                      <div key={member.id || Math.random()} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                          <span className="font-medium">{member.name || '未命名成员'}</span>
+                          {member.role && (
+                            <span className="ml-2 text-sm text-gray-500">({member.role})</span>
+                          )}
+                        </div>
+                        {member.phone && (
+                          <span className="text-sm text-gray-500">{member.phone}</span>
                         )}
                       </div>
-                      {member.phone && (
-                        <span className="text-sm text-gray-500">{member.phone}</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 bg-gray-50 rounded-lg text-center text-gray-500 text-sm">
+                    暂无成员
+                  </div>
+                )}
               </div>
 
               <div className="mb-6">
                 <h4 className="font-medium text-gray-700 mb-2">画布元素</h4>
-                <div className="space-y-2">
-                  {currentPlan?.canvasElements.map(el => (
-                    <div key={el.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center gap-2">
-                        <div
-                          className="w-4 h-4 rounded"
-                          style={{ backgroundColor: getElementColor(el.type) }}
-                        />
-                        <span className="font-medium">{el.label}</span>
-                        <span className="text-xs text-gray-500">({getElementLabel(el.type)})</span>
+                {canvasElements.length > 0 ? (
+                  <div className="space-y-2">
+                    {canvasElements.map(el => (
+                      <div key={el.id || Math.random()} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center gap-2">
+                          <div
+                            className="w-4 h-4 rounded"
+                            style={{ backgroundColor: getElementColor(el.type) }}
+                          />
+                          <span className="font-medium">{el.label || '未命名元素'}</span>
+                          <span className="text-xs text-gray-500">({getElementLabel(el.type)})</span>
+                        </div>
+                        <span className="text-sm text-gray-500">
+                          ({Math.round(el.position?.x || 0)}, {Math.round(el.position?.y || 0)})
+                        </span>
                       </div>
-                      <span className="text-sm text-gray-500">
-                        ({Math.round(el.position.x)}, {Math.round(el.position.y)})
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 bg-gray-50 rounded-lg text-center text-gray-500 text-sm">
+                    暂无画布元素
+                  </div>
+                )}
               </div>
 
               <div className="mb-6">
                 <h4 className="font-medium text-gray-700 mb-2">排班表</h4>
-                <div className="space-y-2">
-                  {currentPlan?.schedules.map(schedule => {
-                    const info = formatSchedule(schedule);
-                    return (
-                      <div key={schedule.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div className="flex items-center gap-4">
-                          <span className="font-medium">{info.timeSlot}</span>
-                          <span className="text-gray-500">→</span>
-                          <span>{info.member}</span>
+                {schedules.length > 0 ? (
+                  <div className="space-y-2">
+                    {schedules.map(schedule => {
+                      const info = formatSchedule(schedule);
+                      return (
+                        <div key={schedule.id || Math.random()} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                          <div className="flex items-center gap-4">
+                            <span className="font-medium">{info.timeSlot}</span>
+                            <span className="text-gray-500">→</span>
+                            <span>{info.member}</span>
+                          </div>
+                          <span className="text-sm text-gray-600">{info.position}</span>
                         </div>
-                        <span className="text-sm text-gray-600">{info.position}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="p-4 bg-gray-50 rounded-lg text-center text-gray-500 text-sm">
+                    暂无排班
+                  </div>
+                )}
               </div>
             </div>
           </div>
