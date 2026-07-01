@@ -115,7 +115,7 @@ const CanvasEditor: React.FC<CanvasEditorProps> = ({ elements, onElementsChange,
   const selectedElement = elements.find(el => el.id === selectedElementId);
 
   return (
-    <div className="flex-1 flex flex-col bg-white rounded-lg shadow p-4">
+    <div className="flex-1 flex flex-col bg-white rounded-lg shadow p-4 overflow-auto">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-gray-800">平面布局编辑区</h2>
         <div className="flex items-center gap-2">
